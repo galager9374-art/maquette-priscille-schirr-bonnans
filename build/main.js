@@ -25,7 +25,7 @@ function chars(el) {
 let lenis = null;
 let svel = 0, vel = 0; // vitesse de scroll lissée : bandeau, cadre de la palette
 if (!rm) {
-  lenis = new Lenis({ lerp: 0.09 });
+  lenis = new Lenis({ lerp: 0.15, wheelMultiplier: 1.35 });
   lenis.on('scroll', (e) => { ScrollTrigger.update(); vel = e.velocity; });
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

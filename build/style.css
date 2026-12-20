@@ -38,7 +38,7 @@ button{font:inherit;color:inherit}
 .fab{display:none}
 
 /* intro cinéma */
-.intro{height:500vh;position:relative}
+.intro{height:380vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
 .layer{position:absolute;inset:0}
 .hline{position:absolute;left:var(--pad);right:var(--pad);top:50%;height:1px;background:var(--mat);transform-origin:left center}
@@ -180,7 +180,7 @@ dialog.fiche[open]{display:grid;grid-template-columns:1fr 1fr;animation:fin .6s 
 @media (max-width:860px){
   .hdr nav{display:none}
   .hdr{padding-left:18px}
-  .intro{height:430vh}
+  .intro{height:340vh}
   .t1 .name{font-size:clamp(40px,12.4vw,80px)}
   .t1 .sub{flex-direction:column;gap:8px}
   .t4{top:auto;bottom:9vh;transform:none}
@@ -241,7 +241,7 @@ dialog.fiche[open]{display:grid;grid-template-columns:1fr 1fr;animation:fin .6s 
 .btn.mag:hover,.btn.mag:active{transform:none}
 
 /* palette épinglée */
-.palette{height:500vh;position:relative}
+.palette{height:330vh;position:relative}
 .pstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#4a2216}
 .pnum{position:absolute;left:var(--pad);top:15vh;font-size:.85rem;letter-spacing:.12em;color:var(--mute);display:flex;gap:8px;align-items:baseline}
 .pnum b{font-family:'Outfit',sans-serif;font-weight:500;font-size:2.2rem;color:var(--cream);letter-spacing:0}
