@@ -39,7 +39,6 @@ $$('a[href^="#"]').forEach((a) => {
     const target = id === '#top' ? document.body : $(id);
     if (!target) return;
     e.preventDefault();
-    if (a.id === 'f-cta') { $('#fiche').close(); if (lenis) lenis.start(); }
     if (lenis) lenis.scrollTo(id === '#top' ? 0 : target, { duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) });
     else target.scrollIntoView();
   });
@@ -308,7 +307,7 @@ if (!rm) {
 }
 
 /* ---------- repère vertical : numéro et nom de la section ---------- */
-const SECS = [['#intro', 'Accueil'], ['.manifest', 'Manifeste'], ['#palette', 'Palette'], ['#regards', 'Regards'], ['#realisations', 'Ambiances'], ['#roue', 'Teintes'], ['#planche', 'Planche'], ['#methode', 'Méthode'], ['#avis', 'Avis'], ['#devis', 'Devis'], ['#contact', 'Contact']];
+const SECS = [['#intro', 'Accueil'], ['.manifest', 'Manifeste'], ['#palette', 'Palette'], ['#realisations', 'Réalisations'], ['#roue', 'Teintes'], ['#planche', 'Planche'], ['#methode', 'Méthode'], ['#avis', 'Avis'], ['#paris', 'Paris'], ['#devis', 'Devis'], ['#contact', 'Contact']];
 const rn = $('#rn'), rt = $('#rt');
 let railI = -1;
 SECS.forEach(([sel, label], i) => {
@@ -386,7 +385,6 @@ if (!rm) {
     clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'expo.out',
     scrollTrigger: { trigger: el, start: 'top 85%', once: true },
   }));
-  gsap.from('.card', { x: 90, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '#rail', start: 'top 85%', once: true } });
 
   /* manifeste : les mots s'allument un par un */
   const m = $('#manifest');
@@ -422,80 +420,30 @@ if (!rm) {
   }
 }
 
-/* ---------- galerie éditoriale : dévoilement, parallaxe interne et décalage ---------- */
-if (!rm) {
-  $$('.gi').forEach((fig) => {
-    const m = $('.gm', fig), p = $('.gp', fig), cap = $('figcaption', fig);
-    gsap.set(m, { clipPath: 'inset(100% 0 0 0)' });
-    gsap.set(cap, { opacity: 0, y: 24 });
-    gsap.set(p, { scale: 1.3 });
-    ScrollTrigger.create({
-      trigger: fig, start: 'top 82%', once: true,
-      onEnter: () => {
-        gsap.to(m, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'expo.out' });
-        gsap.to(p, { scale: 1.12, duration: 2, ease: 'expo.out' });
-        gsap.to(cap, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: 0.5 });
-      },
-    });
-    gsap.fromTo(p, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.to(fig, { y: +fig.dataset.sp, ease: 'none', scrollTrigger: { trigger: '.gal-grid', start: 'top bottom', end: 'bottom top', scrub: true } });
+/* ---------- avant / après : un vrai curseur (souris, doigt, clavier) ---------- */
+const ba = $('#ba'), baIn = $('#bar-ba');
+const setBa = (v) => ba.style.setProperty('--p', v + '%');
+let baTouched = false;
+baIn.addEventListener('input', () => { baTouched = true; setBa(baIn.value); });
+if (!rm) { // à l'arrivée, le trait balaie une fois pour montrer que ça se glisse
+  const o = { v: 92 };
+  setBa(92);
+  ScrollTrigger.create({
+    trigger: ba, start: 'top 60%', once: true,
+    onEnter: () => gsap.to(o, { v: 50, duration: 1.8, ease: 'expo.inOut', onUpdate: () => { if (!baTouched) setBa(o.v.toFixed(2)); } }),
   });
 }
 
-/* ---------- carrousel de réalisations (glisser, flèches, swipe) ---------- */
-const rail = $('#rail');
-const cardsEls = $$('.card', rail);
-const step = () => Math.round(cardsEls[1].offsetLeft - cardsEls[0].offsetLeft) || 300; // distance exacte entre deux points d'accroche
-$('#prev').addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: rm ? 'auto' : 'smooth' }));
-$('#next').addEventListener('click', () => rail.scrollBy({ left: step(), behavior: rm ? 'auto' : 'smooth' }));
-
-let down = false, moved = false, sx = 0, sl = 0;
-rail.addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse') return; // le tactile utilise le défilement natif
-  down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft;
-});
-window.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  const dx = e.clientX - sx;
-  if (Math.abs(dx) > 5) { moved = true; rail.classList.add('drag'); }
-  if (moved) rail.scrollLeft = sl - dx;
-});
-window.addEventListener('pointerup', () => {
-  if (!down) return;
-  down = false;
-  rail.classList.remove('drag');
-  setTimeout(() => (moved = false), 0);
-});
-
-/* fiche détaillée */
-const dlg = $('#fiche');
-const imgVar = { sejour: '--img-sejour', bain: '--img-bain', chambre: '--img-chambre', arche: '--img-arche' };
-cardsEls.forEach((c) => {
-  c.addEventListener('click', () => {
-    if (moved) return;
-    $('#f-t').textContent = c.dataset.t;
-    $('#f-d').textContent = c.dataset.d;
-    const fig = $('#f-fig');
-    fig.style.backgroundImage = `var(${imgVar[c.dataset.k]})`;
-    fig.setAttribute('aria-label', c.dataset.t);
-    dlg.showModal();
-    if (lenis) lenis.stop();
-  });
-});
-dlg.addEventListener('close', () => lenis && lenis.start());
-$('#f-x').addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-
-/* ---------- roue des teintes : on touche une teinte, on voit où elle a été utilisée ---------- */
+/* ---------- roue des teintes : on touche une teinte, on voit sur quoi elle peut se poser ---------- */
 const TEINTES = [
-  { n: 'Ocre', c: '#c9923f', k: 'ocre', w: "L'enduit de la niche voûtée" },
-  { n: 'Bois clair', c: '#c58f5c', k: 'boisclair', w: 'Les lattes de la salle de bain' },
-  { n: 'Bois brut', c: '#8a5a2e', k: 'planches', w: 'Les planches du séjour' },
-  { n: 'Ciel', c: '#79bcc4', k: 'ciel', w: 'Le ciel derrière le luminaire' },
-  { n: 'Bois de vase', c: '#d1a47c', k: 'vase', w: 'Le vase en bois clair' },
-  { n: 'Lin', c: '#e1d4b8', k: 'lin', w: 'Le rideau du séjour' },
-  { n: 'Chêne ciré', c: '#b9632a', k: 'chene', w: 'La chaise de la niche' },
-  { n: 'Vert feuillage', c: '#55762f', k: 'vert', w: 'Les plantes sous la verrière' },
+  { n: 'Ocre', c: '#c9923f', k: 'ocre', w: "Un enduit, dans une entrée ou une niche" },
+  { n: 'Bois clair', c: '#c58f5c', k: 'boisclair', w: 'Des lattes, sur un mur de salle de bain' },
+  { n: 'Bois brut', c: '#8a5a2e', k: 'planches', w: 'Des planches, sur un mur de séjour' },
+  { n: 'Ciel', c: '#79bcc4', k: 'ciel', w: 'Une peinture, autour d\'une fenêtre' },
+  { n: 'Bois de vase', c: '#d1a47c', k: 'vase', w: 'Un objet tourné, sur une étagère' },
+  { n: 'Lin', c: '#e1d4b8', k: 'lin', w: 'Un rideau, du sol au plafond' },
+  { n: 'Chêne ciré', c: '#b9632a', k: 'chene', w: 'Une chaise, une table' },
+  { n: 'Vert feuillage', c: '#55762f', k: 'vert', w: 'Des plantes, près de la lumière' },
 ];
 const svg = $('#wsvg'), wimg = $('#wimg');
 const NS = 'http://www.w3.org/2000/svg';
@@ -568,15 +516,13 @@ if (fine && !rm) {
   });
 }
 
-/* ---------- curseur, boutons magnétiques, cartes qui s'inclinent (souris uniquement) ---------- */
+/* ---------- curseur, boutons magnétiques, (souris uniquement) ---------- */
 if (fine && !rm) {
   const curEl = $('#cur'), cl = $('#curl');
   const qx = gsap.quickTo(curEl, 'x', { duration: 0.28, ease: 'power3' });
   const qy = gsap.quickTo(curEl, 'y', { duration: 0.28, ease: 'power3' });
   window.addEventListener('pointermove', (e) => { curEl.classList.add('on'); qx(e.clientX); qy(e.clientY); });
   document.addEventListener('pointerleave', () => curEl.classList.remove('on'));
-  rail.dataset.cursor = 'Glisser';
-  cardsEls.forEach((c) => { c.dataset.cursor = 'Voir'; });
   document.addEventListener('pointerover', (e) => {
     const lab = e.target.closest('[data-cursor]');
     const clk = e.target.closest('a,button,label.opt');
@@ -585,7 +531,7 @@ if (fine && !rm) {
     curEl.classList.toggle('grow', !lab && !!clk);
   });
 
-  $$('.btn:not(.fab), .arrows button').forEach((b) => {
+  $$('.btn:not(.fab)').forEach((b) => {
     b.classList.add('mag');
     b.addEventListener('pointerenter', () => gsap.to(b, { scale: 1.07, duration: 0.5, ease: 'expo.out' }));
     b.addEventListener('pointermove', (e) => {
@@ -593,21 +539,6 @@ if (fine && !rm) {
       gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.5, ease: 'power3.out' });
     });
     b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, scale: 1, duration: 1, ease: 'elastic.out(1,0.4)' }));
-  });
-
-  cardsEls.forEach((c) => {
-    const im = $('.im', c);
-    c.addEventListener('pointermove', (e) => {
-      if (down) return;
-      const r = c.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(c, { rotationY: px * 10, rotationX: -py * 10, transformPerspective: 900, duration: 0.6, ease: 'power3.out' });
-      gsap.to(im, { x: -px * 22, y: -py * 22, duration: 0.8, ease: 'power3.out' });
-    });
-    c.addEventListener('pointerleave', () => {
-      gsap.to(c, { rotationX: 0, rotationY: 0, duration: 1, ease: 'elastic.out(1,0.5)' });
-      gsap.to(im, { x: 0, y: 0, duration: 1, ease: 'power3.out' });
-    });
   });
 }
 
@@ -620,7 +551,7 @@ function show(i) {
   cur = i;
   sets.forEach((s, k) => s.classList.toggle('on', k === i));
   bar.style.width = ((i + 1) / sets.length) * 100 + '%';
-  count.textContent = `Question ${i + 1} sur ${sets.length}`;
+  count.textContent = i === sets.length - 1 ? 'Vos coordonnées' : `Question ${i + 1} sur ${sets.length - 1}`;
   back.style.visibility = i ? 'visible' : 'hidden';
   nextq.textContent = i === sets.length - 1 ? 'Envoyer ma demande' : 'Suivant';
   err.textContent = '';
@@ -656,4 +587,5 @@ show(0);
 const mqm = matchMedia('(max-width: 860px)');
 mqm.addEventListener('change', () => ScrollTrigger.refresh());
 window.addEventListener('load', () => ScrollTrigger.refresh());
+$$('.where details').forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh())); // la hauteur de page change
 document.fonts.ready.then(() => ScrollTrigger.refresh());
